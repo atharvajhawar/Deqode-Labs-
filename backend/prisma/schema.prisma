@@ -1,0 +1,144 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  sessions Session[]
+  threads  Thread[]
+  memories Memory[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Thread {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+  sources  Source[]
+  reports  Report[]
+
+  @@map("threads")
+}
+
+model Message {
+  id        String      @id @default(cuid())
+  threadId  String
+  role      MessageRole
+  content   String
+  metadata  Json?       // For storing thinking traces, tool calls, etc.
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  // Relations
+  thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+model Source {
+  id          String   @id @default(cuid())
+  threadId    String
+  url         String
+  title       String?
+  description String?
+  content     String?  // Extracted text content
+  snippet     String?  // Short preview snippet
+  metadata    Json?    // Additional metadata (domain, date, etc.)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@unique([threadId, url])
+  @@map("sources")
+}
+
+model Memory {
+  id        String     @id @default(cuid())
+  userId    String
+  threadId  String?    // Optional - can be cross-thread memory
+  type      MemoryType
+  content   String
+  metadata  Json?      // For storing embeddings, timestamps, etc.
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("memories")
+}
+
+model Report {
+  id        String     @id @default(cuid())
+  threadId  String
+  title     String
+  content   String     // Markdown content with citations
+  format    ReportFormat @default(MARKDOWN)
+  metadata  Json?      // Export metadata, citation mapping, etc.
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  // Relations
+  thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@map("reports")
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+  TOOL
+}
+
+enum MemoryType {
+  EPISODIC       // Specific events/conversations
+  SEMANTIC       // Facts and knowledge
+  PROCEDURAL     // How-to knowledge
+  WORKING        // Short-term context
+}
+
+enum ReportFormat {
+  MARKDOWN
+  HTML
+  PDF
+}

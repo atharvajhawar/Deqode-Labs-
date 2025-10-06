@@ -1,0 +1,31 @@
+{
+  "name": "deep-finance-research-chatbot",
+  "version": "1.0.0",
+  "description": "AI-powered financial research chatbot with deep web research capabilities",
+  "scripts": {
+    "dev": "docker-compose up -d",
+    "build": "docker-compose build",
+    "down": "docker-compose down",
+    "clean": "docker-compose down -v",
+    "demo": "cd scripts && node demo.js",
+    "setup": "cp .env.example .env && echo 'Please fill in your API keys in .env file'",
+    "db:migrate": "cd backend && npm run db:migrate",
+    "db:seed": "cd backend && npm run db:seed",
+    "test": "npm run test:backend && npm run test:agents",
+    "test:backend": "cd backend && npm test",
+    "test:agents": "cd agents && python -m pytest",
+    "test:e2e": "cd e2e && npm test"
+  },
+  "keywords": [
+    "ai",
+    "finance",
+    "research",
+    "chatbot",
+    "nextjs",
+    "nestjs",
+    "langgraph",
+    "vector-search"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
