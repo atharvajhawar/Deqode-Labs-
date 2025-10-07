@@ -29,7 +29,7 @@ export class MemoryService {
     // Cache in Redis for short-term memory
     if (createMemoryDto.type === MemoryType.WORKING) {
       const key = `memory:working:${userId}:${createMemoryDto.threadId || 'global'}`;
-      await this.redis.getClient().zadd(key, Date.now(), JSON.stringify(memory));
+      await this.redis.getClient().zAdd(key, { score: Date.now(), value: JSON.stringify(memory) });
       await this.redis.getClient().expire(key, 3600); // 1 hour expiry
     }
 
@@ -105,7 +105,7 @@ export class MemoryService {
 
   async getWorkingMemory(userId: string, threadId?: string) {
     const key = `memory:working:${userId}:${threadId || 'global'}`;
-    const memories = await this.redis.getClient().zrange(key, 0, -1);
+    const memories = await this.redis.getClient().zRange(key, 0, -1);
 
     return memories.map((m: string) => JSON.parse(m));
   }

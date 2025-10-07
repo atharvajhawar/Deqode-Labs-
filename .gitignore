@@ -44,6 +44,8 @@ build/
 out/
 frontend/.next/
 frontend/out/
+next-env.d.ts
+frontend/next-env.d.ts
 
 # Logs
 *.log

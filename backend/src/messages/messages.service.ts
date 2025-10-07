@@ -194,7 +194,7 @@ export class MessagesService {
                   // Skip invalid JSON
                 }
               }
-            });
+            }
           });
 
           response.data.on('end', async () => {
